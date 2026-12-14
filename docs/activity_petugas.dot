@@ -1,0 +1,44 @@
+digraph ActivityPetugas {
+  graph [rankdir=TB, splines=ortho, nodesep=0.35, ranksep=0.45, bgcolor="white", pad=0.3, fontname="Arial", labelloc=t, label="BantuPack | Alur Petugas Bantuan", fontsize=20, fontcolor="#1C4D3B"];
+  node [shape=box, style="rounded,filled", fillcolor="#E6F0E8", color="#1C4D3B", fontname="Arial", fontsize=12, fontcolor="#203B30", margin="0.18,0.10"];
+  edge [fontname="Arial", fontsize=10, color="#486557"];
+
+  start [shape=circle, label="", width=0.28, style=filled, fillcolor="#1C4D3B", color="#1C4D3B"];
+  login [label="Login"];
+  catat [label="Catat penerima dan kebutuhan"];
+  alokasi [label="Alokasikan paket: Menunggu diproses"];
+  susun [label="Susun / perbaiki isi paket\n(atur jumlah dan pelindung)"];
+  periksa [label="Periksa stok, kebutuhan, berat,\nkedaluwarsa, ukuran, dan pelindung"];
+  lolos [label="Lolos?", shape=diamond, fillcolor="#FFF0E3"];
+  gagal [label="Tampilkan alasan kegagalan\n(stok belum berubah)", fillcolor="#FFF0E3"];
+  konfirmasi [label="Konfirmasi dalam satu transaksi:\nkurangi stok sekali, kunci isi paket,\nsimpan hasil dan riwayat"];
+  riwayat [label="LayananBantuan mencatat RiwayatPaket:\naktivitas, status sebelum → sesudah, waktu", fillcolor="#DDEBE1"];
+  kemas [label="Petugas selesaikan pengemasan,\nisi lokasi dan waktu pengambilan\n(status: Sedang disiapkan)"];
+  ajukan [label="Petugas mengajukan status Siap diambil"];
+  prasyarat [label="Prasyarat kesiapan\nterpenuhi?", shape=diamond, fillcolor="#FFF0E3"];
+  tolak [label="Tampilkan alasan persyaratan\nbelum terpenuhi\n(status tetap: Sedang disiapkan)", fillcolor="#FFF0E3"];
+  verifikasi [label="Petugas memverifikasi identitas penerima"];
+  serahkan [label="Petugas menyerahkan bantuan kepada penerima"];
+  diterima [label="Petugas mencatat: Sudah diterima\n(simpan waktu penyerahan)"];
+  end [shape=doublecircle, label="", width=0.28, style=filled, fillcolor="#1C4D3B", color="#1C4D3B"];
+
+  start -> login;
+  login -> catat [label="valid"];
+  catat -> alokasi;
+  alokasi -> susun;
+  susun -> periksa;
+  periksa -> lolos;
+  lolos -> gagal [label="tidak"];
+  gagal -> susun [style=dashed];
+  lolos -> konfirmasi [label="ya"];
+  konfirmasi -> riwayat;
+  riwayat -> kemas;
+  kemas -> ajukan;
+  ajukan -> prasyarat;
+  prasyarat -> tolak [label="tidak"];
+  tolak -> kemas [style=dashed];
+  prasyarat -> verifikasi [label="ya"];
+  verifikasi -> serahkan;
+  serahkan -> diterima;
+  diterima -> end;
+}

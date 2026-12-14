@@ -1,0 +1,30 @@
+digraph ActivityPenerima {
+  graph [rankdir=TB, splines=ortho, nodesep=0.35, ranksep=0.45, bgcolor="white", pad=0.3, fontname="Arial", labelloc=t, label="BantuPack | Alur Penerima Bantuan", fontsize=20, fontcolor="#1C4D3B"];
+  node [shape=box, style="rounded,filled", fillcolor="#E6F0E8", color="#1C4D3B", fontname="Arial", fontsize=12, fontcolor="#203B30", margin="0.18,0.10"];
+  edge [fontname="Arial", fontsize=10, color="#486557"];
+
+  start [shape=circle, label="", width=0.28, style=filled, fillcolor="#1C4D3B", color="#1C4D3B"];
+  login [label="Login"];
+  validasi [label="Sistem memvalidasi akun\ndan keterkaitan dengan data penerima"];
+  tolak [label="Tolak akses dan tampilkan pesan:\nAkun tidak valid / akses ditolak", fillcolor="#FFF0E3"];
+  ambil [label="Ambil paket yang terkait dengan akun\n(abaikan akses ke data penerima lain)"];
+  ada [label="Ada alokasi\npaket?", shape=diamond, fillcolor="#FFF0E3"];
+  kosong [label="Tampilkan: Belum ada alokasi paket", fillcolor="#FFF0E3"];
+  status [label="Tampilkan status paket sendiri\ndan ringkasan bantuan yang dialokasikan"];
+  lokasi [label="Tampilkan lokasi dan waktu jika\nSiap diambil / Sudah diterima;\njika belum, informasi belum tersedia"];
+  riwayat [label="Lihat riwayat perkembangan paket\n(hanya-baca, dari RiwayatPaket)", fillcolor="#DDEBE1"];
+  end [shape=doublecircle, label="", width=0.28, style=filled, fillcolor="#1C4D3B", color="#1C4D3B"];
+
+  start -> login;
+  login -> validasi;
+  validasi -> tolak [label="tidak valid"];
+  tolak -> end;
+  validasi -> ambil [label="valid"];
+  ambil -> ada;
+  ada -> kosong [label="tidak"];
+  kosong -> end;
+  ada -> status [label="ya"];
+  status -> lokasi;
+  lokasi -> riwayat;
+  riwayat -> end;
+}
