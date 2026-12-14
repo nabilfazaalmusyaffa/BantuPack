@@ -306,9 +306,14 @@ def list_history():
     conn = connect_db()
     try:
         rows = conn.execute(
-            """SELECT h.*, p.kode_paket, a.username
-               FROM riwayat_paket h JOIN paket_bantuan p ON p.id=h.paket_id
-               JOIN akun a ON a.id=h.akun_id ORDER BY h.id DESC"""
+            """SELECT h.*, p.kode_paket, p.penerima_id,
+                      r.nama AS nama_penerima, r.kode_penerima,
+                      a.username
+               FROM riwayat_paket h
+               JOIN paket_bantuan p ON p.id=h.paket_id
+               LEFT JOIN penerima r ON r.id=p.penerima_id
+               JOIN akun a ON a.id=h.akun_id
+               ORDER BY h.id DESC"""
         ).fetchall()
         records = [dict(row) for row in rows]
         layanan = LayananBantuan()
@@ -319,6 +324,9 @@ def list_history():
             detail = model.get_detail()
             extra = extra_by_id.get(model.id, {})
             detail["kode_paket"] = extra.get("kode_paket")
+            detail["penerima_id"] = extra.get("penerima_id")
+            detail["nama_penerima"] = extra.get("nama_penerima")
+            detail["kode_penerima"] = extra.get("kode_penerima")
             detail["username"] = extra.get("username")
             result.append(detail)
         return result
