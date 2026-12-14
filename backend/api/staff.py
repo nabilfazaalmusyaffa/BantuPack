@@ -125,6 +125,30 @@ def add_recipient_need(recipient_id: int, request: NeedCreate, user=petugas):
         conn.close()
 
 
+@router.get("/recipients/{recipient_id}/needs")
+def get_recipient_needs(recipient_id: int, user=petugas):
+    """Mengambil seluruh kebutuhan yang telah dicatat untuk satu penerima."""
+    conn = connect_db()
+    try:
+        recipient = conn.execute(
+            "SELECT id FROM penerima WHERE id=?", (recipient_id,)
+        ).fetchone()
+        if recipient is None:
+            raise HTTPException(status_code=404, detail="Penerima tidak ditemukan.")
+
+        rows = conn.execute(
+            """SELECT id, penerima_id, barang_id, nama_kebutuhan,
+                      jumlah, satuan, catatan
+               FROM kebutuhan_penerima
+               WHERE penerima_id=?
+               ORDER BY id""",
+            (recipient_id,),
+        ).fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        conn.close()
+
+
 @router.post("/items")
 def post_item(request: ItemCreate, user=petugas):
     if request.kategori == "MAKANAN" and request.tanggal_kedaluwarsa is None:
