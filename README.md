@@ -139,6 +139,8 @@ Setelah dependensi aplikasi terpasang, pemeriksaan tambahan password/JWT dapat d
 
 ## 8. Dokumentasi dan bahan UAS
 
+- `docs/laporan/Kelompok 4_039_054_056_BantuPack_2025B.pdf` - laporan proyek (rubrik UAS meminta dokumentasi PDF di dalam repositori)
+- `docs/laporan/gambar/` - figur laporan: class diagram, activity diagram petugas/penerima, menu desktop
 - `docs/class_diagram.drawio` - class diagram yang dapat diedit di diagrams.net
 - `docs/class_diagram.png` dan `.svg` - ekspor diagram
 - `docs/architecture.dot` - arsitektur sistem (format dot, render via Graphviz)
