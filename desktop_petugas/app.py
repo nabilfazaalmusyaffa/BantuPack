@@ -2,6 +2,8 @@
 import tkinter as tk
 from tkinter import messagebox, ttk
 from pathlib import Path
+import sys
+from datetime import datetime
 
 import customtkinter as ctk
 from PIL import Image, ImageDraw
@@ -16,40 +18,80 @@ LOGO_PATH = ROOT_DIR / "web_penerima" / "static" / "img" / "logo_bantupack.png"
 
 
 def _bantu_mouse_wheel(self, event):
-    """Rute scroll roda/trackpad ke scrollable frame di bawah pointer.
+    """Menggulir halaman yang berada di bawah pointer dengan langkah halus.
 
-    Menggantikan handler bawaan CTk 5.2.2 yang sering gagal merutekan event
-    ketika pointer berada di atas widget konten (label/entry/tabel), dan
-    menormalkan jarak scroll per event agar trackpad macOS terasa responsif.
+    Windows mouse wheel biasanya mengirim delta 120 per notch. Dengan
+    yscrollincrement=1, delta tersebut diubah menjadi sekitar 60 piksel.
+    Precision touchpad tetap memakai nilai delta aslinya agar geraknya halus.
     """
-    widget = event.widget
+    widget = getattr(event, "widget", None)
     try:
         if isinstance(widget, str):
-            widget = self.nametowidget(widget)
-    except (KeyError, TypeError):
-        return
+            widget = self._root().nametowidget(widget)
+    except (KeyError, TypeError, tk.TclError):
+        return None
+
     target = None
-    while widget is not None:
-        if isinstance(widget, ctk.CTkScrollableFrame):
-            target = widget
+    current = widget
+    while current is not None:
+        # Jangan mengambil alih scroll milik kotak teks yang memang punya
+        # area gulir internal sendiri.
+        if isinstance(current, (ctk.CTkTextbox, tk.Text)):
+            return None
+        if isinstance(current, ctk.CTkScrollableFrame):
+            target = current
             break
-        try:
-            widget = widget.master
-        except Exception:
-            return
-    if target is None:
-        return
+        current = getattr(current, "master", None)
+
+    if target is None or not target.winfo_exists():
+        return None
+
     canvas = target._parent_canvas
+    if canvas is None or not canvas.winfo_exists():
+        return None
+
     region = (canvas.cget("scrollregion") or "").split()
     if len(region) < 4:
-        return
-    konten = int(region[3])
-    if konten <= canvas.winfo_height():
-        return  # konten muat — tidak perlu digulir
-    delta = -1 if event.delta > 0 else (1 if event.delta < 0 else 0)
-    if delta:
-        canvas.yview_scroll(delta * 3, "units")
+        return None
 
+    try:
+        content_height = float(region[3]) - float(region[1])
+    except (TypeError, ValueError):
+        return None
+    if content_height <= canvas.winfo_height():
+        return None
+
+    # Linux mengirim tombol 4/5, sedangkan Windows/macOS memakai delta.
+    if getattr(event, "num", None) == 4:
+        direction, pixels = -1, 60
+    elif getattr(event, "num", None) == 5:
+        direction, pixels = 1, 60
+    else:
+        try:
+            delta = float(getattr(event, "delta", 0) or 0)
+        except (TypeError, ValueError):
+            return None
+        if delta == 0:
+            return None
+
+        direction = -1 if delta > 0 else 1
+        if sys.platform == "darwin":
+            # Pada macOS, delta roda/trackpad umumnya jauh lebih kecil.
+            pixels = max(1, int(round(abs(delta) * 25)))
+        elif sys.platform.startswith("win"):
+            # 120 delta = satu notch mouse = 60 piksel. Sisa pecahan
+            # disimpan agar gerakan trackpad kecil tidak hilang.
+            accumulated = getattr(target, "_bantu_scroll_remainder", 0.0)
+            accumulated += abs(delta) * 0.5
+            pixels = int(accumulated)
+            target._bantu_scroll_remainder = accumulated - pixels
+            if pixels < 1:
+                return "break"
+        else:
+            pixels = max(1, int(round(abs(delta) * 0.5)))
+
+    canvas.yview_scroll(direction * pixels, "units")
+    return "break"
 
 ctk.CTkScrollableFrame._mouse_wheel_all = _bantu_mouse_wheel
 
@@ -330,6 +372,7 @@ class BantuPackDesktop(ctk.CTk):
         # tidak ada yang terpotong.
         shell_scroll = ctk.CTkScrollableFrame(self, fg_color="transparent")
         shell_scroll.pack(fill="both", expand=True)
+        shell_scroll._parent_canvas.configure(yscrollincrement=1)
 
         # Kanvas utama
         shell = ctk.CTkFrame(shell_scroll, fg_color="transparent")
@@ -761,9 +804,9 @@ class BantuPackDesktop(ctk.CTk):
             # sehingga halaman dapat dikembalikan utuh kapan pun.
             page.grid(row=0, column=0, sticky="nsew")
             page.grid_remove()
-            # Jarak scroll roda/trackpad per unit (px): default Tk membuat
-            # scroll trackpad macOS hampir tidak terasa.
-            page._parent_canvas.configure(yscrollincrement=40)
+            # Satuan scroll dibuat 1 piksel agar roda mouse dan trackpad
+            # dapat menggulir bertahap tanpa lompatan besar.
+            page._parent_canvas.configure(yscrollincrement=1)
             self.page_frames[name] = page
 
         self.build_summary_tab()
@@ -1187,9 +1230,9 @@ class BantuPackDesktop(ctk.CTk):
 
         self.items_tree = self.create_table_panel(
             tab, "Daftar barang bantuan", "Persediaan yang tersimpan di database BantuPack",
-            ("id", "kode", "nama", "kategori", "stok", "berat"),
-            ("ID", "Kode barang", "Nama barang", "Kategori", "Stok", "Berat / unit"),
-            (55, 125, 260, 150, 100, 120), self.refresh_items, height=7
+            ("id", "kode", "nama", "kategori", "ukuran", "stok", "berat"),
+            ("ID", "Kode barang", "Nama barang", "Kategori", "Ukuran pakaian", "Stok", "Berat / unit"),
+            (50, 115, 220, 130, 120, 90, 110), self.refresh_items, height=7
         )
         self.refresh_items()
 
@@ -1220,6 +1263,7 @@ class BantuPackDesktop(ctk.CTk):
             rows = self.api("GET", "/staff/items")
             self.fill_tree(self.items_tree, [
                 (row["id"], row["kode_barang"], row["nama"], row["kategori"],
+                 row.get("ukuran") or "-",
                  f"{row['stok']} {row['satuan']}", f"{row['berat_satuan']} kg")
                 for row in rows
             ])
@@ -1289,6 +1333,48 @@ class BantuPackDesktop(ctk.CTk):
         )
         self.need_save_btn.grid(row=0, column=5, sticky="sew", padx=9, pady=(26, 8))
 
+        # Pemilih penerima untuk melihat kebutuhan yang sudah tersimpan.
+        _need_view_card, need_view = self.section_card(
+            tab, "Informasi kebutuhan", "Lihat kebutuhan penerima",
+            "Pilih penerima untuk melihat seluruh kebutuhan yang sudah dicatat"
+        )
+        need_view.grid_columnconfigure(1, weight=1)
+        ctk.CTkLabel(
+            need_view, text="PILIH PENERIMA", anchor="w",
+            text_color="#526A5D",
+            font=ctk.CTkFont(family="Segoe UI", size=9, weight="bold")
+        ).grid(row=0, column=0, sticky="w", padx=9, pady=(8, 4))
+        self.need_view_recipient_var = tk.StringVar(value="Memuat penerima...")
+        self.need_view_recipient_options = {}
+        self.need_view_recipient = ctk.CTkComboBox(
+            need_view,
+            values=["Memuat penerima..."],
+            variable=self.need_view_recipient_var,
+            command=self.on_need_view_recipient_selected,
+            state="readonly",
+            height=42,
+            corner_radius=10,
+            border_color="#DCE6DC",
+            fg_color="#F9FBF8",
+            text_color="#203B30",
+            button_color="#28634B",
+            button_hover_color="#1D503B",
+            dropdown_fg_color="#FFFFFF",
+            dropdown_text_color="#203B30",
+            font=ctk.CTkFont(family="Segoe UI", size=12),
+        )
+        self.need_view_recipient.grid(
+            row=0, column=1, sticky="ew", padx=9, pady=(8, 4)
+        )
+
+        self.recipient_needs_tree = self.create_table_panel(
+            tab, "Daftar kebutuhan", "Rincian kebutuhan sesuai penerima yang dipilih",
+            ("id", "nama", "jumlah", "satuan", "catatan"),
+            ("ID", "Nama kebutuhan", "Jumlah", "Satuan", "Catatan"),
+            (55, 280, 105, 110, 300),
+            self.refresh_selected_recipient_needs, height=4
+        )
+
         self.recipients_tree = self.create_table_panel(
             tab, "Daftar penerima", "Identitas dan akun penerima yang telah terdaftar",
             ("id", "kode", "nama", "hp", "username"),
@@ -1309,7 +1395,7 @@ class BantuPackDesktop(ctk.CTk):
             )
             for entry in self.recipient_fields.values():
                 entry.delete(0, "end")
-            self.refresh_recipients()
+            self.refresh_recipients(result.get("id"))
             self.refresh_summary()
         except Exception as exc:
             self.show_error(exc)
@@ -1327,10 +1413,12 @@ class BantuPackDesktop(ctk.CTk):
             messagebox.showinfo("Berhasil", result["message"])
             for entry in [self.need_name, self.need_quantity, self.need_unit, self.need_note]:
                 entry.delete(0, "end")
+            self.select_need_view_recipient(recipient_id)
+            self.refresh_selected_recipient_needs()
         except Exception as exc:
             self.show_error(exc)
 
-    def refresh_recipients(self):
+    def refresh_recipients(self, preferred_id=None):
         try:
             rows = self.api("GET", "/staff/recipients")
             self.fill_tree(self.recipients_tree, [
@@ -1338,6 +1426,72 @@ class BantuPackDesktop(ctk.CTk):
                  row["no_hp"] or "-", row["username"] or "-")
                 for row in rows
             ])
+
+            previous_id = self.need_view_recipient_options.get(
+                self.need_view_recipient_var.get()
+            )
+            self.need_view_recipient_options = {
+                f"{row['id']} — {row['nama']} ({row['kode_penerima']})": row["id"]
+                for row in rows
+            }
+            choices = list(self.need_view_recipient_options.keys())
+            if not choices:
+                self.need_view_recipient.configure(values=["Belum ada penerima"])
+                self.need_view_recipient.set("Belum ada penerima")
+                self.fill_tree(self.recipient_needs_tree, [])
+                return
+
+            self.need_view_recipient.configure(values=choices)
+            target_id = preferred_id or previous_id
+            if target_id is None:
+                typed_id = self.need_recipient_id.get().strip()
+                if typed_id.isdigit():
+                    target_id = int(typed_id)
+            selected = next(
+                (label for label, recipient_id in self.need_view_recipient_options.items()
+                 if recipient_id == target_id),
+                choices[0]
+            )
+            self.need_view_recipient.set(selected)
+            self.refresh_selected_recipient_needs()
+        except Exception as exc:
+            self.show_error(exc)
+
+    def on_need_view_recipient_selected(self, _selected):
+        self.refresh_selected_recipient_needs()
+
+    def select_need_view_recipient(self, recipient_id):
+        selected = next(
+            (label for label, value in self.need_view_recipient_options.items()
+             if value == recipient_id),
+            None
+        )
+        if selected is not None:
+            self.need_view_recipient.set(selected)
+
+    def refresh_selected_recipient_needs(self):
+        try:
+            selected = self.need_view_recipient_var.get()
+            recipient_id = self.need_view_recipient_options.get(selected)
+            if recipient_id is None:
+                self.fill_tree(self.recipient_needs_tree, [])
+                return
+
+            rows = self.api("GET", f"/staff/recipients/{recipient_id}/needs")
+            display_rows = []
+            for row in rows:
+                try:
+                    quantity = f"{float(row['jumlah']):g}"
+                except (TypeError, ValueError, KeyError):
+                    quantity = row.get("jumlah", "-")
+                display_rows.append((
+                    row.get("id", "-"),
+                    row.get("nama_kebutuhan", "-"),
+                    quantity,
+                    row.get("satuan", "-"),
+                    row.get("catatan") or "-",
+                ))
+            self.fill_tree(self.recipient_needs_tree, display_rows)
         except Exception as exc:
             self.show_error(exc)
 
@@ -1537,24 +1691,273 @@ class BantuPackDesktop(ctk.CTk):
             self.show_error(exc)
 
     def build_history_tab(self):
+        """Dashboard riwayat dengan metrik, pencarian, filter, dan tabel."""
         tab = self.page_frames["Riwayat"]
-        self.page_intro(tab, "Audit aktivitas", "Riwayat Penyaluran", "Lihat catatan perubahan status dan penyerahan bantuan yang tersimpan")
+        self.page_intro(
+            tab, "Audit aktivitas", "Riwayat Penyaluran",
+            "Pantau perkembangan paket bantuan dari dibuat hingga diterima penerima"
+        )
+
+        # Baris kontrol: pencarian cepat, filter aktivitas, dan muat ulang.
+        controls = ctk.CTkFrame(tab, fg_color="transparent")
+        controls.pack(fill="x", padx=7, pady=(0, 12))
+        self.history_search = ctk.CTkEntry(
+            controls, placeholder_text="Cari kode paket, penerima, petugas, atau keterangan...",
+            height=40, corner_radius=10, border_width=1,
+            border_color="#DCE6DC", fg_color="#FFFFFF", text_color="#29483B",
+            placeholder_text_color="#929F95",
+            font=ctk.CTkFont(family="Segoe UI", size=11),
+        )
+        self.history_search.pack(side="left", fill="x", expand=True, padx=(0, 8))
+        self.history_search.bind("<KeyRelease>", lambda _event: self.apply_history_filters())
+
+        self.history_filter_labels = [
+            "Semua aktivitas", "Paket dibuat", "Mulai penyiapan",
+            "Paket dikonfirmasi", "Siap diambil", "Bantuan diserahkan",
+        ]
+        self.history_activity_map = {
+            "Paket dibuat": "PAKET_DIBUAT",
+            "Mulai penyiapan": "MULAI_PENYIAPAN",
+            "Paket dikonfirmasi": "PAKET_DIKONFIRMASI",
+            "Siap diambil": "PAKET_SIAP_DIAMBIL",
+            "Bantuan diserahkan": "BANTUAN_DISERAHKAN",
+        }
+        self.history_filter = ctk.CTkComboBox(
+            controls, values=self.history_filter_labels, width=190, height=40,
+            corner_radius=10, border_width=1, border_color="#DCE6DC",
+            fg_color="#FFFFFF", text_color="#29483B",
+            button_color="#28634B", button_hover_color="#1D503B",
+            dropdown_fg_color="#FFFFFF", dropdown_text_color="#29483B",
+            font=ctk.CTkFont(family="Segoe UI", size=11),
+            command=lambda _value: self.apply_history_filters(),
+        )
+        self.history_filter.set("Semua aktivitas")
+        self.history_filter.pack(side="left", padx=(0, 8))
         ctk.CTkButton(
-            tab, text="↻  Muat ulang riwayat", command=self.refresh_history,
-            height=36, corner_radius=9, fg_color="#B76543", hover_color="#9F5437",
-            text_color="#FFFFFF", font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold")
-        ).pack(anchor="w", padx=12, pady=8)
-        self.history_box = self.text_box(tab, 300)
+            controls, text="↻  Muat ulang", width=118, height=40,
+            corner_radius=10, fg_color="#B76543", hover_color="#9F5437",
+            text_color="#FFFFFF", font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold"),
+            command=self.refresh_history,
+        ).pack(side="right")
+
+        # Kartu ringkasan aktivitas.
+        metrics = ctk.CTkFrame(tab, fg_color="transparent")
+        metrics.pack(fill="x", padx=2, pady=(0, 13))
+        for column in range(4):
+            metrics.grid_columnconfigure(column, weight=1, uniform="history_metric")
+
+        metric_specs = [
+            ("aktivitas", "0", "Total aktivitas", "#E9F3EA", "#28634B"),
+            ("paket", "0", "Paket tercatat", "#F8EEE7", "#B76543"),
+            ("diserahkan", "0", "Bantuan diserahkan", "#EAF4ED", "#28744F"),
+            ("penerima", "0", "Penerima terkait", "#F5F1E5", "#9A7837"),
+        ]
+        self.history_metric_labels = {}
+        for index, (key, value, title, tint, accent) in enumerate(metric_specs):
+            card = ctk.CTkFrame(
+                metrics, fg_color="#FFFFFF", corner_radius=14,
+                border_width=1, border_color="#E3EAE1", height=94,
+            )
+            card.grid(row=0, column=index, sticky="nsew", padx=5)
+            card.grid_propagate(False)
+            ctk.CTkFrame(
+                card, fg_color=accent, corner_radius=3, width=4, height=54
+            ).pack(side="left", padx=(13, 10), pady=18)
+            copy = ctk.CTkFrame(card, fg_color="transparent")
+            copy.pack(side="left", fill="both", expand=True, pady=14)
+            value_label = ctk.CTkLabel(
+                copy, text=value, anchor="w", text_color="#1B4638",
+                font=ctk.CTkFont(family="Segoe UI", size=23, weight="bold"),
+            )
+            value_label.pack(anchor="w")
+            ctk.CTkLabel(
+                copy, text=title, anchor="w", text_color="#7C897F",
+                font=ctk.CTkFont(family="Segoe UI", size=9, weight="bold"),
+            ).pack(anchor="w", pady=(1, 0))
+            self.history_metric_labels[key] = value_label
+
+        # Panel tabel riwayat.
+        table_card = ctk.CTkFrame(
+            tab, fg_color="#FFFFFF", corner_radius=17,
+            border_width=1, border_color="#E3EAE1",
+        )
+        table_card.pack(fill="both", expand=True, padx=7, pady=(0, 9))
+        table_header = ctk.CTkFrame(table_card, fg_color="transparent")
+        table_header.pack(fill="x", padx=18, pady=(16, 8))
+        header_copy = ctk.CTkFrame(table_header, fg_color="transparent")
+        header_copy.pack(side="left", fill="x", expand=True)
+        ctk.CTkLabel(
+            header_copy, text="Catatan aktivitas", anchor="w", text_color="#1B4638",
+            font=ctk.CTkFont(family="Segoe UI", size=16, weight="bold"),
+        ).pack(anchor="w")
+        ctk.CTkLabel(
+            header_copy, text="Setiap baris menunjukkan satu perubahan atau proses pada paket bantuan",
+            anchor="w", text_color="#87948A",
+            font=ctk.CTkFont(family="Segoe UI", size=10),
+        ).pack(anchor="w", pady=(3, 0))
+        self.history_count_label = ctk.CTkLabel(
+            table_header, text="0 aktivitas", text_color="#28634B",
+            fg_color="#EAF3EA", corner_radius=8,
+            font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold"),
+            padx=11, pady=7,
+        )
+        self.history_count_label.pack(side="right", padx=(8, 0))
+
+        table_wrap = ctk.CTkFrame(table_card, fg_color="#FFFFFF", corner_radius=10)
+        table_wrap.pack(fill="both", expand=True, padx=15, pady=(0, 10))
+        columns = ("waktu", "kode", "penerima", "aktivitas", "petugas", "keterangan")
+        self.history_tree = ttk.Treeview(
+            table_wrap, columns=columns, show="headings", height=11,
+            style="Bantu.Treeview",
+        )
+        column_specs = [
+            ("waktu", "Waktu", 145, "w"),
+            ("kode", "Kode paket", 115, "w"),
+            ("penerima", "Nama penerima", 155, "w"),
+            ("aktivitas", "Aktivitas", 175, "w"),
+            ("petugas", "Petugas", 100, "w"),
+            ("keterangan", "Keterangan", 265, "w"),
+        ]
+        for key, heading, width, anchor in column_specs:
+            self.history_tree.heading(key, text=heading)
+            self.history_tree.column(key, width=width, minwidth=85, anchor=anchor, stretch=True)
+        self.history_tree.tag_configure("handed", background="#EAF4ED", foreground="#216B49")
+        self.history_tree.tag_configure("ready", background="#F0F5E9", foreground="#54713A")
+        self.history_tree.tag_configure("confirmed", background="#F8F0E7", foreground="#9B6038")
+        self.history_tree.tag_configure("packing", background="#F4F7F4", foreground="#426253")
+        self.history_tree.tag_configure("created", background="#FFFFFF", foreground="#52675A")
+        self.history_tree.tag_configure("other", background="#FFFFFF", foreground="#52675A")
+        self.history_tree.tag_configure("empty", background="#FAFCF9", foreground="#8A978D")
+        history_scroll = ttk.Scrollbar(table_wrap, orient="vertical", command=self.history_tree.yview)
+        history_scroll.pack(side="right", fill="y")
+        history_hscroll = ttk.Scrollbar(table_wrap, orient="horizontal", command=self.history_tree.xview)
+        history_hscroll.pack(side="bottom", fill="x")
+        self.history_tree.pack(side="left", fill="both", expand=True)
+        self.history_tree.configure(
+            yscrollcommand=history_scroll.set,
+            xscrollcommand=history_hscroll.set,
+        )
+
+        # Roda mouse di atas tabel menggulir tabelnya, bukan halaman luarnya.
+        def scroll_history_table(event):
+            if getattr(event, "num", None) == 4:
+                self.history_tree.yview_scroll(-3, "units")
+            elif getattr(event, "num", None) == 5:
+                self.history_tree.yview_scroll(3, "units")
+            else:
+                delta = getattr(event, "delta", 0) or 0
+                units = max(1, int(abs(delta) / 120 * 3))
+                self.history_tree.yview_scroll(-units if delta > 0 else units, "units")
+            return "break"
+
+        self.history_tree.bind("<MouseWheel>", scroll_history_table, add="+")
+        self.history_tree.bind("<Button-4>", scroll_history_table, add="+")
+        self.history_tree.bind("<Button-5>", scroll_history_table, add="+")
+
+        ctk.CTkLabel(
+            table_card,
+            text="Tips: pilih filter aktivitas atau gunakan pencarian untuk menemukan catatan tertentu.",
+            anchor="w", text_color="#87948A",
+            font=ctk.CTkFont(family="Segoe UI", size=9),
+        ).pack(fill="x", padx=19, pady=(0, 13))
+
+        self._history_rows = []
         self.refresh_history()
+
+    @staticmethod
+    def _history_activity_label(activity):
+        labels = {
+            "PAKET_DIBUAT": "Paket dibuat",
+            "MULAI_PENYIAPAN": "Mulai penyiapan",
+            "PAKET_DIKONFIRMASI": "Paket dikonfirmasi",
+            "PAKET_SIAP_DIAMBIL": "Siap diambil",
+            "BANTUAN_DISERAHKAN": "Bantuan diserahkan",
+        }
+        raw = str(activity or "").strip()
+        return labels.get(raw, raw.replace("_", " ").title() or "Aktivitas")
+
+    @staticmethod
+    def _history_time_label(value):
+        raw = str(value or "").strip()
+        if not raw:
+            return "-"
+        try:
+            parsed = datetime.fromisoformat(raw)
+            months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
+            return f"{parsed.day:02d} {months[parsed.month - 1]} {parsed.year}  {parsed:%H:%M}"
+        except (TypeError, ValueError):
+            return raw.replace("T", " ")[:16]
 
     def refresh_history(self):
         try:
-            rows = self.api("GET", "/staff/history")
-            self.history_box.delete("1.0", "end")
-            for row in rows:
-                self.history_box.insert("end", f"{row['created_at']} | {row['kode_paket']} | {row['aktivitas']} | {row['username']} | {row['keterangan'] or ''}\n")
+            self._history_rows = self.api("GET", "/staff/history") or []
+            rows = self._history_rows
+            unique_packages = {row.get("paket_id", row.get("kode_paket")) for row in rows}
+            unique_recipients = {
+                row.get("penerima_id") or row.get("nama_penerima")
+                for row in rows
+                if row.get("penerima_id") or row.get("nama_penerima")
+            }
+            handed_over = sum(1 for row in rows if row.get("aktivitas") == "BANTUAN_DISERAHKAN")
+            self.history_metric_labels["aktivitas"].configure(text=str(len(rows)))
+            self.history_metric_labels["paket"].configure(text=str(len(unique_packages)))
+            self.history_metric_labels["diserahkan"].configure(text=str(handed_over))
+            self.history_metric_labels["penerima"].configure(text=str(len(unique_recipients)))
+            self.apply_history_filters()
         except Exception as exc:
             self.show_error(exc)
+
+    def apply_history_filters(self):
+        if not hasattr(self, "history_tree") or not self.history_tree.winfo_exists():
+            return
+        query = self.history_search.get().strip().lower()
+        selected_label = self.history_filter.get()
+        selected_activity = self.history_activity_map.get(selected_label)
+        filtered = []
+        for row in self._history_rows:
+            if selected_activity and row.get("aktivitas") != selected_activity:
+                continue
+            searchable = " ".join(str(row.get(key) or "") for key in (
+                "created_at", "kode_paket", "nama_penerima", "kode_penerima",
+                "aktivitas", "username", "keterangan", "status_sebelum", "status_sesudah",
+            )).lower()
+            if query and query not in searchable:
+                continue
+            filtered.append(row)
+
+        for item in self.history_tree.get_children():
+            self.history_tree.delete(item)
+
+        activity_tags = {
+            "BANTUAN_DISERAHKAN": "handed",
+            "PAKET_SIAP_DIAMBIL": "ready",
+            "PAKET_DIKONFIRMASI": "confirmed",
+            "MULAI_PENYIAPAN": "packing",
+            "PAKET_DIBUAT": "created",
+        }
+        for row in filtered:
+            activity = row.get("aktivitas") or ""
+            recipient = row.get("nama_penerima") or (
+                f"Penerima #{row.get('penerima_id')}" if row.get("penerima_id") else "-"
+            )
+            note = row.get("keterangan") or "-"
+            values = (
+                self._history_time_label(row.get("created_at")),
+                row.get("kode_paket") or "-",
+                recipient,
+                self._history_activity_label(activity),
+                row.get("username") or "-",
+                note,
+            )
+            self.history_tree.insert("", "end", values=values, tags=(activity_tags.get(activity, "other"),))
+
+        if not filtered:
+            empty_message = "Belum ada aktivitas yang tercatat" if not self._history_rows else "Tidak ada aktivitas yang cocok dengan pencarian"
+            self.history_tree.insert(
+                "", "end", values=("", "", "", empty_message, "", ""), tags=("empty",)
+            )
+        total = len(self._history_rows)
+        self.history_count_label.configure(text=f"{len(filtered)} dari {total} aktivitas")
 
     @staticmethod
     def show_error(error):
