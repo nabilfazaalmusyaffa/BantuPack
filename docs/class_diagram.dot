@@ -1,0 +1,91 @@
+digraph BantuPackClass {
+  graph [rankdir=LR, splines=ortho, nodesep=0.42, ranksep=0.72, bgcolor="white", pad=0.28, fontname="Arial", labelloc=t, label="BantuPack | Class Diagram Implementasi", fontsize=22, fontcolor="#1C4D3B"];
+  node [shape=plain, fontname="Arial"];
+  edge [fontname="Arial", fontsize=10, color="#486557", arrowsize=0.8];
+
+  Akun [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#1C4D3B">
+      <TR><TD BGCOLOR="#E6F0E8"><B>Akun</B></TD></TR>
+      <TR><TD ALIGN="LEFT">- __username: str<br align="left"/>- __role: str<br align="left"/>- __penerima_id: int | None</TD></TR>
+      <TR><TD ALIGN="LEFT">+ boleh_mengelola(): bool<br align="left"/>+ boleh_melihat_paket(id): bool</TD></TR>
+    </TABLE>>];
+  Penerima [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#1C4D3B">
+      <TR><TD BGCOLOR="#E6F0E8"><B>Penerima</B></TD></TR>
+      <TR><TD ALIGN="LEFT">- __kode_penerima: str<br align="left"/>- __nama: str<br align="left"/>- __kebutuhan: list</TD></TR>
+      <TR><TD ALIGN="LEFT">+ tambah_kebutuhan(k): None<br align="left"/>+ kebutuhan: tuple</TD></TR>
+    </TABLE>>];
+  Need [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#1C4D3B">
+      <TR><TD BGCOLOR="#E6F0E8"><B>KebutuhanPenerima</B></TD></TR>
+      <TR><TD ALIGN="LEFT">- __nama_kebutuhan: str<br align="left"/>- __jumlah: float<br align="left"/>- __satuan: str<br align="left"/>- __catatan: str | None</TD></TR>
+      <TR><TD ALIGN="LEFT">+ getter properties</TD></TR>
+    </TABLE>>];
+  Barang [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#1C4D3B">
+      <TR><TD BGCOLOR="#DDEBE1"><B><I>&lt;&lt;abstract&gt;&gt;</I> BarangBantuan</B></TD></TR>
+      <TR><TD ALIGN="LEFT">- __barang_id: int<br align="left"/>- __nama: str<br align="left"/>- __stok: int<br align="left"/>- __berat_satuan: float</TD></TR>
+      <TR><TD ALIGN="LEFT">+ tambah_stok(jumlah): None<br align="left"/>+ kurangi_stok(jumlah): None<br align="left"/><B>+ cek_kelayakan(...): list</B></TD></TR>
+    </TABLE>>];
+  Makanan [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#1C4D3B">
+      <TR><TD BGCOLOR="#FFF0E3"><B>Makanan</B></TD></TR>
+      <TR><TD ALIGN="LEFT">- __tanggal_kedaluwarsa: str</TD></TR>
+      <TR><TD ALIGN="LEFT">+ cek_kelayakan(...): list<br align="left"/>  periksa kedaluwarsa</TD></TR>
+    </TABLE>>];
+  Pakaian [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#1C4D3B">
+      <TR><TD BGCOLOR="#FFF0E3"><B>Pakaian</B></TD></TR>
+      <TR><TD ALIGN="LEFT">- __ukuran: str</TD></TR>
+      <TR><TD ALIGN="LEFT">+ cek_kelayakan(...): list<br align="left"/>  cocokkan ukuran</TD></TR>
+    </TABLE>>];
+  Rapuh [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#1C4D3B">
+      <TR><TD BGCOLOR="#FFF0E3"><B>BarangRapuh</B></TD></TR>
+      <TR><TD ALIGN="LEFT">- __wajib_pelindung: bool</TD></TR>
+      <TR><TD ALIGN="LEFT">+ cek_kelayakan(...): list<br align="left"/>  periksa pelindung</TD></TR>
+    </TABLE>>];
+  Umum [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#1C4D3B">
+      <TR><TD BGCOLOR="#FFF0E3"><B>BarangUmum</B></TD></TR>
+      <TR><TD ALIGN="LEFT">- (atribut umum diwarisi)</TD></TR>
+      <TR><TD ALIGN="LEFT">+ cek_kelayakan(...): list</TD></TR>
+    </TABLE>>];
+  Factory [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#1C4D3B">
+      <TR><TD BGCOLOR="#E6F0E8"><B>BarangFactory</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ from_record(data): BarangBantuan</TD></TR>
+    </TABLE>>];
+  Item [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#1C4D3B">
+      <TR><TD BGCOLOR="#E6F0E8"><B>ItemPaket</B></TD></TR>
+      <TR><TD ALIGN="LEFT">- __barang: BarangBantuan<br align="left"/>- __jumlah: int<br align="left"/>- __pelindung: bool<br align="left"/>- __berat_pelindung: float</TD></TR>
+      <TR><TD ALIGN="LEFT">+ hitung_berat(): float<br align="left"/>+ cek_stok(): list<br align="left"/>+ cek_aturan_barang(...): list</TD></TR>
+    </TABLE>>];
+  Package [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#1C4D3B">
+      <TR><TD BGCOLOR="#E6F0E8"><B>PaketBantuan</B></TD></TR>
+      <TR><TD ALIGN="LEFT">- __paket_id: int<br align="left"/>- __kode_paket: str<br align="left"/>- __batas_berat: float | None<br align="left"/>- __status: str<br align="left"/>- __isi_terkunci: bool<br align="left"/>- __items: list[ItemPaket]</TD></TR>
+      <TR><TD ALIGN="LEFT">+ tambah_item(item): None<br align="left"/>+ hitung_berat(): float<br align="left"/>+ validasi(kebutuhan): dict<br align="left"/>+ kunci_isi(): None</TD></TR>
+    </TABLE>>];
+  Service [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#1C4D3B">
+      <TR><TD BGCOLOR="#DDEBE1"><B>LayananBantuan</B></TD></TR>
+      <TR><TD ALIGN="LEFT">+ validasi_dari_data(...): dict</TD></TR>
+      <TR><TD ALIGN="LEFT">Membangun objek domain dan<br align="left"/>menjalankan validasi paket</TD></TR>
+    </TABLE>>];
+
+  Akun -> Penerima [label="terhubung", taillabel="0..1", headlabel="1", dir=both, arrowtail=none, arrowhead=none];
+  Penerima -> Need [label="memiliki", taillabel="1", headlabel="0..*", dir=both, arrowtail=none, arrowhead=none];
+  Penerima -> Package [label="menerima", taillabel="1", headlabel="0..*", dir=both, arrowtail=none, arrowhead=none];
+  Package -> Item [label="komposisi", taillabel="1", headlabel="1..*", dir=both, arrowtail=diamond, arrowhead=none, penwidth=1.4];
+  Item -> Barang [label="mengacu", taillabel="0..*", headlabel="1", dir=both, arrowtail=none, arrowhead=none];
+  Makanan -> Barang [arrowhead=empty, label="inheritance"];
+  Pakaian -> Barang [arrowhead=empty];
+  Rapuh -> Barang [arrowhead=empty];
+  Umum -> Barang [arrowhead=empty];
+  Factory -> Barang [style=dashed, arrowhead=vee, label="membuat subtype"];
+  Service -> Package [style=dashed, arrowhead=vee, label="membangun &amp; validasi"];
+  Service -> Factory [style=dashed, arrowhead=vee];
+  Service -> Need [style=dashed, arrowhead=vee];
+}

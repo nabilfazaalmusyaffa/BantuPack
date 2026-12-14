@@ -1,0 +1,15 @@
+digraph Architecture {
+  graph [rankdir=TB, bgcolor="white", pad=0.3, nodesep=0.5, ranksep=0.65, fontname="Arial", label="Arsitektur Sistem BantuPack", labelloc=t, fontsize=22, fontcolor="#1C4D3B"];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=12, color="#1C4D3B", penwidth=1.3, margin="0.22,0.14"];
+  edge [color="#537060", penwidth=1.4, arrowsize=0.8, fontname="Arial", fontsize=10];
+  petugas [label="Petugas Bantuan\nAplikasi desktop\nPython + CustomTkinter", fillcolor="#E6F0E8"];
+  penerima [label="Penerima Bantuan\nPortal web responsif\nHTML + CSS + JavaScript", fillcolor="#FFF0E3"];
+  api [label="Backend / REST API\nPython + FastAPI\nAutentikasi JWT + hak akses", fillcolor="#DDEBE1"];
+  services [label="Layanan dan Model Domain OOP\nAkun • Penerima • PaketBantuan\nBarangBantuan dan subclass • ItemPaket", fillcolor="#EDF4EE"];
+  db [shape=cylinder, label="Database terpusat\nSQLite\n10 tabel relasional", fillcolor="#F4F1E8"];
+  {rank=same; petugas; penerima}
+  petugas -> api [label="HTTPS/HTTP JSON\nToken Petugas"];
+  penerima -> api [label="HTTPS/HTTP JSON\nToken Penerima"];
+  api -> services [label="validasi peran dan aturan bisnis"];
+  services -> db [label="SQL + transaksi"];
+}

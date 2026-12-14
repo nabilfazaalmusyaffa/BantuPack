@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="preload" href="/static/fonts/BricolageGrotesque-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <title>Login Penerima | BantuPack</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=11">
+</head>
+<body class="auth-page">
+  <header class="site-header">
+    <img class="brand-logo" src="/static/img/logo_bantupack.png" alt="Logo BantuPack">
+    <span class="header-caption">Aplikasi Penyusunan dan Pemeriksaan Paket Bantuan</span>
+  </header>
+  <main class="auth-layout">
+    <section class="auth-intro">
+      <p class="eyebrow">PORTAL PENERIMA BANTUAN</p>
+      <h1>Pantau bantuan Anda dengan mudah</h1>
+      <p class="intro-copy">Lihat status paket, ringkasan isi bantuan, serta informasi lokasi dan waktu pengambilan dalam satu tempat</p>
+      <div class="truck-scene" aria-hidden="true">
+        <div class="road"></div>
+        <svg class="truck" viewBox="0 0 150 74" xmlns="http://www.w3.org/2000/svg">
+          <g class="smoke" fill="#B9C4BC">
+            <circle class="puff puff-1" cx="0" cy="44" r="4.5"/>
+            <circle class="puff puff-2" cx="2" cy="47" r="3.4"/>
+            <circle class="puff puff-3" cx="1" cy="40" r="5.4"/>
+          </g>
+          <g class="truck-body">
+            <rect x="4" y="16" width="78" height="38" rx="4" fill="#244F3E"/>
+            <rect x="8" y="47" width="70" height="3" rx="1.5" fill="#D17A4C"/>
+            <path d="M84 54 V26 q0-4 4-4 h16 q5 0 8 4 l10 13 q2 2.5 2 5.5 v9 z" fill="#2F7651"/>
+            <path d="M92 27 h10 q3.5 0 5.5 3 l6 8 h-21.5 z" fill="#F3F6F0" opacity="0.92"/>
+            <g class="wheel"><circle cx="30" cy="60" r="10" fill="#20372E"/><circle cx="30" cy="60" r="4.5" fill="#F3F6F0"/><path d="M30 53v14M23 60h14" stroke="#20372E" stroke-width="2.4"/></g>
+            <g class="wheel"><circle cx="112" cy="60" r="10" fill="#20372E"/><circle cx="112" cy="60" r="4.5" fill="#F3F6F0"/><path d="M112 53v14M105 60h14" stroke="#20372E" stroke-width="2.4"/></g>
+          </g>
+        </svg>
+      </div>
+      <div class="intro-note"><span class="note-dot"></span> Informasi khusus untuk akun penerima Anda</div>
+    </section>
+    <section class="auth-card">
+    <p class="eyebrow">AKSES PENERIMA</p>
+    <h1>Masuk ke BantuPack</h1>
+    <p class="muted">Pantau status dan informasi paket bantuan milik Anda.</p>
+    <form id="login-form">
+      <label>Username<input id="username" autocomplete="username" required maxlength="80" placeholder="Masukkan username"></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" required placeholder="Masukkan password"></label>
+      <button class="primary-btn" type="submit">Masuk</button>
+    </form>
+    <div id="message" class="message" role="status"></div>
+    <p class="tiny muted">Belum memiliki akun? Hubungi petugas bantuan.</p>
+    </section>
+  </main>
+  <script src="/static/js/login.js"></script>
+</body>
+</html>
