@@ -1178,7 +1178,8 @@ class BantuPackDesktop(ctk.CTk):
             height=42, width=190, corner_radius=10,
             fg_color="#B76543", hover_color="#9F5437", text_color="#FFFFFF",
             font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold")
-        ).pack(side="left")
+        )
+        self.item_save_btn.pack(side="left")
         ctk.CTkLabel(
             action_row, text="Tips: gunakan kode barang yang unik untuk memudahkan pencarian",
             text_color="#89958B", font=ctk.CTkFont(family="Segoe UI", size=10)
@@ -1258,7 +1259,8 @@ class BantuPackDesktop(ctk.CTk):
             height=42, width=275,
             corner_radius=10, fg_color="#B76543", hover_color="#9F5437",
             text_color="#FFFFFF", font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold")
-        ).pack(side="left")
+        )
+        self.recipient_save_btn.pack(side="left")
         ctk.CTkLabel(
             action, text="Berikan password awal secara pribadi kepada penerima",
             text_color="#89958B", font=ctk.CTkFont(family="Segoe UI", size=10)
@@ -1284,7 +1286,8 @@ class BantuPackDesktop(ctk.CTk):
             command=lambda: self.run_with_busy(self.need_save_btn, "Menyimpan…", self.add_recipient_need),
             height=42, corner_radius=10, fg_color="#28634B", hover_color="#1D503B",
             font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold")
-        ).grid(row=0, column=5, sticky="sew", padx=9, pady=(26, 8))
+        )
+        self.need_save_btn.grid(row=0, column=5, sticky="sew", padx=9, pady=(26, 8))
 
         self.recipients_tree = self.create_table_panel(
             tab, "Daftar penerima", "Identitas dan akun penerima yang telah terdaftar",
@@ -1365,7 +1368,8 @@ class BantuPackDesktop(ctk.CTk):
             command=lambda: self.run_with_busy(self.package_create_btn, "Membuat…", self.create_package),
             height=42, corner_radius=10, fg_color="#B76543", hover_color="#9F5437",
             font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold")
-        ).grid(row=0, column=3, sticky="sew", padx=9, pady=(26, 8))
+        )
+        self.package_create_btn.grid(row=0, column=3, sticky="sew", padx=9, pady=(26, 8))
 
         _items_card, items = self.section_card(
             tab, "Langkah 02  •  Isi paket", "Tambahkan barang dan atur pelindung",
@@ -1433,13 +1437,15 @@ class BantuPackDesktop(ctk.CTk):
             command=lambda: self.run_with_busy(self.mark_ready_btn, "Memproses…", self.mark_ready),
             height=42, corner_radius=10, fg_color="#28634B", hover_color="#1D503B",
             font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold")
-        ).grid(row=0, column=2, sticky="sew", padx=9, pady=(26, 8))
+        )
+        self.mark_ready_btn.grid(row=0, column=2, sticky="sew", padx=9, pady=(26, 8))
         self.handover_btn = ctk.CTkButton(
             pickup, text="Catat penyerahan",
             command=lambda: self.run_with_busy(self.handover_btn, "Memproses…", self.handover),
             height=42, corner_radius=10, fg_color="#B76543", hover_color="#9F5437",
             font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold")
-        ).grid(row=0, column=3, sticky="sew", padx=9, pady=(26, 8))
+        )
+        self.handover_btn.grid(row=0, column=3, sticky="sew", padx=9, pady=(26, 8))
 
         self.packages_tree = self.create_table_panel(
             tab, "Daftar paket bantuan", "Status, penerima, dan berat setiap paket",
