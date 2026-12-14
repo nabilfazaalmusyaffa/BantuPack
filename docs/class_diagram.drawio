@@ -7,13 +7,13 @@
         <mxCell id="v_Akun" value="&lt;b&gt;Akun&lt;/b&gt;&lt;hr/&gt;- __username: str&lt;br/&gt;- __role: str&lt;br/&gt;- __penerima_id: int | None&lt;hr/&gt;+ boleh_mengelola(): bool&lt;br/&gt;+ boleh_melihat_paket(id): bool" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=8;strokeColor=#1C4D3B;fillColor=#E6F0E8;fontColor=#203B30;fontSize=13;" vertex="1" parent="1">
           <mxGeometry x="40" y="360" width="220" height="145" as="geometry" />
         </mxCell>
-        <mxCell id="v_Penerima" value="&lt;b&gt;Penerima&lt;/b&gt;&lt;hr/&gt;- __kode_penerima: str&lt;br/&gt;- __nama: str&lt;br/&gt;- __kebutuhan: list&lt;hr/&gt;+ tambah_kebutuhan(k): None&lt;br/&gt;+ kebutuhan: tuple" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=8;strokeColor=#1C4D3B;fillColor=#E6F0E8;fontColor=#203B30;fontSize=13;" vertex="1" parent="1">
+        <mxCell id="v_Penerima" value="&lt;b&gt;Penerima&lt;/b&gt;&lt;hr/&gt;- __kode_penerima: str&lt;br/&gt;- __nama: str&lt;br/&gt;- __no_hp: str&lt;br/&gt;- __alamat: str&lt;br/&gt;- __kebutuhan: list&lt;hr/&gt;+ tambah_kebutuhan(k): None&lt;br/&gt;+ kebutuhan: tuple" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=8;strokeColor=#1C4D3B;fillColor=#E6F0E8;fontColor=#203B30;fontSize=13;" vertex="1" parent="1">
           <mxGeometry x="340" y="350" width="230" height="155" as="geometry" />
         </mxCell>
-        <mxCell id="v_KebutuhanPenerima" value="&lt;b&gt;KebutuhanPenerima&lt;/b&gt;&lt;hr/&gt;- __nama_kebutuhan: str&lt;br/&gt;- __jumlah: float&lt;br/&gt;- __satuan: str&lt;br/&gt;- __catatan: str | None&lt;hr/&gt;+ getter properties" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=8;strokeColor=#1C4D3B;fillColor=#E6F0E8;fontColor=#203B30;fontSize=13;" vertex="1" parent="1">
+        <mxCell id="v_KebutuhanPenerima" value="&lt;b&gt;KebutuhanPenerima&lt;/b&gt;&lt;hr/&gt;- __nama_kebutuhan: str&lt;br/&gt;- __jumlah: float&lt;br/&gt;- __satuan: str&lt;br/&gt;- __barang_id: int | None&lt;br/&gt;- __catatan: str | None&lt;hr/&gt;+ getter properties" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=8;strokeColor=#1C4D3B;fillColor=#E6F0E8;fontColor=#203B30;fontSize=13;" vertex="1" parent="1">
           <mxGeometry x="340" y="585" width="240" height="140" as="geometry" />
         </mxCell>
-        <mxCell id="v_PaketBantuan" value="&lt;b&gt;PaketBantuan&lt;/b&gt;&lt;hr/&gt;- __paket_id: int&lt;br/&gt;- __kode_paket: str&lt;br/&gt;- __batas_berat: float | None&lt;br/&gt;- __status: str&lt;br/&gt;- __isi_terkunci: bool&lt;br/&gt;- __items: list[ItemPaket]&lt;hr/&gt;+ tambah_item(item): None&lt;br/&gt;+ hitung_berat(): float&lt;br/&gt;+ validasi(kebutuhan): dict&lt;br/&gt;+ kunci_isi(): None" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=8;strokeColor=#1C4D3B;fillColor=#E6F0E8;fontColor=#203B30;fontSize=13;" vertex="1" parent="1">
+        <mxCell id="v_PaketBantuan" value="&lt;b&gt;PaketBantuan&lt;/b&gt;&lt;hr/&gt;- __paket_id: int&lt;br/&gt;- __kode_paket: str&lt;br/&gt;- __batas_berat: float | None&lt;br/&gt;- __status: str&lt;br/&gt;- __isi_terkunci: bool&lt;br/&gt;- __items: list[ItemPaket]&lt;hr/&gt;+ tambah_item(item): None&lt;br/&gt;+ hitung_berat(): float&lt;br/&gt;+ validasi(kebutuhan): dict&lt;br/&gt;+ kunci_isi(): None&lt;br/&gt;+ mulai_penyiapan(): None&lt;br/&gt;+ tandai_siap_diambil(): None&lt;br/&gt;+ tandai_sudah_diterima(): None" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=8;strokeColor=#1C4D3B;fillColor=#E6F0E8;fontColor=#203B30;fontSize=13;" vertex="1" parent="1">
           <mxGeometry x="660" y="330" width="265" height="210" as="geometry" />
         </mxCell>
         <mxCell id="v_ItemPaket" value="&lt;b&gt;ItemPaket&lt;/b&gt;&lt;hr/&gt;- __barang: BarangBantuan&lt;br/&gt;- __jumlah: int&lt;br/&gt;- __pelindung: bool&lt;br/&gt;- __berat_pelindung: float&lt;hr/&gt;+ hitung_berat(): float&lt;br/&gt;+ cek_stok(): list&lt;br/&gt;+ cek_aturan_barang(...): list" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=8;strokeColor=#1C4D3B;fillColor=#E6F0E8;fontColor=#203B30;fontSize=13;" vertex="1" parent="1">
@@ -37,7 +37,7 @@
         <mxCell id="v_BarangFactory" value="&lt;b&gt;BarangFactory&lt;/b&gt;&lt;hr/&gt;+ from_record(data): BarangBantuan" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=8;strokeColor=#1C4D3B;fillColor=#E6F0E8;fontColor=#203B30;fontSize=13;" vertex="1" parent="1">
           <mxGeometry x="1370" y="675" width="250" height="95" as="geometry" />
         </mxCell>
-        <mxCell id="v_LayananBantuan" value="&lt;b&gt;LayananBantuan&lt;/b&gt;&lt;hr/&gt;+ validasi_dari_data(...): dict&lt;hr/&gt;Membangun objek domain dan menjalankan validasi paket" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=8;strokeColor=#1C4D3B;fillColor=#DDEBE1;fontColor=#203B30;fontSize=13;" vertex="1" parent="1">
+        <mxCell id="v_LayananBantuan" value="&lt;b&gt;LayananBantuan&lt;/b&gt;&lt;hr/&gt;- __riwayat: list[RiwayatPaket]&lt;hr/&gt;+ validasi_dari_data(...): dict&lt;br/&gt;+ catat_riwayat(...): RiwayatPaket&lt;br/&gt;+ muat_riwayat(records): None&lt;br/&gt;+ lihat_riwayat(...): list&lt;hr/&gt;Membangun objek domain dan menjalankan validasi paket" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=8;strokeColor=#1C4D3B;fillColor=#DDEBE1;fontColor=#203B30;fontSize=13;" vertex="1" parent="1">
           <mxGeometry x="660" y="625" width="265" height="115" as="geometry" />
         </mxCell>
         <mxCell id="e0" value="0..1  —  1" style="startArrow=none;endArrow=none;html=1;rounded=1;strokeColor=#486557;" edge="1" parent="1" source="v_Akun" target="v_Penerima">
@@ -77,6 +77,15 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e12" value="membaca kebutuhan" style="dashed=1;endArrow=open;html=1;rounded=1;strokeColor=#486557;" edge="1" parent="1" source="v_LayananBantuan" target="v_KebutuhanPenerima">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v_RiwayatPaket" value="&lt;b&gt;RiwayatPaket&lt;/b&gt;&lt;hr/&gt;- __riwayat_id: int | None&lt;br/&gt;- __paket_id: int&lt;br/&gt;- __akun_id: int&lt;br/&gt;- __aktivitas: str&lt;br/&gt;- __status_sebelum: str | None&lt;br/&gt;- __status_sesudah: str | None&lt;br/&gt;- __keterangan: str | None&lt;br/&gt;- __waktu: datetime&lt;hr/&gt;+ get_detail(): dict&lt;br/&gt;+ get_aktivitas(): str&lt;br/&gt;+ get_waktu(): datetime&lt;br/&gt;+ to_insert_values(): tuple&lt;br/&gt;+ from_record(record): RiwayatPaket" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacing=8;strokeColor=#1C4D3B;fillColor=#E6F0E8;fontColor=#203B30;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="660" y="770" width="265" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" value="mencatat" style="dashed=1;endArrow=open;html=1;rounded=1;strokeColor=#486557;" edge="1" parent="1" source="v_LayananBantuan" target="v_RiwayatPaket">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" value="0..*  —  1 (aktivitas paket)" style="startArrow=none;endArrow=none;html=1;rounded=1;strokeColor=#486557;" edge="1" parent="1" source="v_RiwayatPaket" target="v_PaketBantuan">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
