@@ -906,6 +906,7 @@ class BantuPackDesktop(ctk.CTk):
 
         tick()
 
+    # Menjalankan aksi sambil menonaktifkan tombol agar tidak terklik dua kali
     def run_with_busy(self, button, busy_text, action):
         """Umpan balik aksi: tombol nonaktif dengan teks status selama
         panggilan API berjalan, lalu kembali normal setelah selesai."""
