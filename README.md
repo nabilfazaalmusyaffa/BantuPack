@@ -146,9 +146,9 @@ Setelah dependensi aplikasi terpasang, pemeriksaan tambahan password/JWT dapat d
 - `docs/architecture.dot` - arsitektur sistem (format dot, render via Graphviz)
 - `docs/workflow.dot` - alur proses utama (format dot, render via Graphviz)
 - `docs/GIT_COMMIT_GUIDE.md` - contoh urutan commit
-- `docs/SCREENSHOT_GUIDE.md` - daftar screenshot implementasi yang harus diambil dari laptop kelompok
+- `docs/SCREENSHOT_GUIDE.md` - panduan daftar screenshot implementasi aplikasi
 
-**Penting untuk pengumpulan:** pedoman UAS meminta screenshot aplikasi yang benar-benar berjalan. Ambil screenshot runtime sesuai `docs/SCREENSHOT_GUIDE.md` setelah menjalankan aplikasi di Windows, kemudian sisipkan ke laporan final sebelum diunggah. Gambar UI pada proposal hanya referensi visual, bukan bukti runtime.
+**Catatan dokumentasi:** screenshot aplikasi yang benar-benar berjalan (runtime) sudah disertakan pada laporan PDF di `docs/laporan/`, sesuai pedoman UAS. Gambar UI pada proposal hanya referensi visual, bukan bukti runtime.
 
 ## 9. Batasan MVP
 
