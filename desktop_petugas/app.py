@@ -166,7 +166,22 @@ def icon_image(kind: str, color: str, size: int):
     return _ICON_CACHE[key]
 
 
-
+# ---------------------------------------------------------------------------
+# Kelas utama aplikasi desktop Petugas BantuPack.
+#
+# INHERITANCE : BantuPackDesktop mewarisi ctk.CTk (jendela utama CustomTkinter).
+#               Fungsi jendela (title, geometry, after, mainloop, dll.) didapat
+#               dari kelas induk; kelas ini hanya menambah fungsi khusus
+#               BantuPack. __init__ meng-override konstruktor induk dan
+#               memanggil super().__init__() lebih dulu.
+# ALUR        : login_screen() -> do_login() -> dashboard() -> halaman
+#               (Ringkasan, Barang, Penerima, Paket, Riwayat) lewat show_page().
+# DATA        : aplikasi tidak membuka database langsung. Semua data diambil
+#               lewat api() ke backend FastAPI. Aturan bisnis (validasi, stok,
+#               status paket) ada di model domain backend, bukan di kelas ini.
+# MODULAR     : tiap halaman dibangun oleh satu metode build_*_tab(), sehingga
+#               kode mudah dibaca dan dirawat.
+# ---------------------------------------------------------------------------
 class BantuPackDesktop(ctk.CTk):
     def __init__(self):
         super().__init__()
